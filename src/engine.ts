@@ -170,9 +170,10 @@ export function buildSummary(input: SummaryInput): Summary {
 
   for (const act of input.activity) {
     const day = act.day;
+    // A fee-only row (a failed transaction, an account closed: nothing moved) carries just its costs.
     if (act.type === 'in') {
       const { asset, qty } = act.received;
-      if (isPriced(asset)) {
+      if (isPriced(asset) && qty > 0) {
         if (act.paid !== undefined && act.cost !== undefined) {
           legs.push({ asset, day, qty, entry: act.paid - act.cost });
           flows.push({ direction: 'in', via: 'pix_deposit', day, value: act.paid, group: 'in:pix_deposit' });
@@ -187,7 +188,7 @@ export function buildSummary(input: SummaryInput): Summary {
       }
     } else if (act.type === 'out') {
       const { asset, qty } = act.sent;
-      if (isPriced(asset)) {
+      if (isPriced(asset) && qty > 0) {
         if (act.value !== undefined && act.cost !== undefined) {
           legs.push({ asset, day, qty: -qty, entry: -(act.value + act.cost) });
           flows.push({ direction: 'out', via: 'pix_payment', day, value: -act.value, group: 'out:pix_payment' });

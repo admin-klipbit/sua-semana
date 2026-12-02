@@ -150,6 +150,27 @@ describe('wording rules', () => {
   });
 });
 
+describe('a fee-only transaction', () => {
+  test('a failed transaction shows only its network cost, no "envio" line', () => {
+    const f = FIXTURES.find((x) => x.name === 'conversion-week')!;
+    const before = ready(buildSummary(f.input));
+    const fee = 0.000005;
+    const input: SummaryInput = {
+      ...f.input,
+      holdings: { ...f.input.holdings, end: { ...f.input.holdings.end, SOL: f.input.holdings.end.SOL! - fee } },
+      activity: [
+        ...f.input.activity,
+        { type: 'out', id: 'failed-1', day: '2026-11-27', via: 'send', sent: { asset: 'SOL', qty: 0 }, fees: { network: { asset: 'SOL', qty: fee } } },
+      ],
+    };
+    const s = ready(buildSummary(input));
+    assert.equal(s.status, 'ok');
+    assert.ok(s.closes, `diff ${s.check.diff}`);
+    assert.deepEqual(s.inOut.map((l) => l.label), before.inOut.map((l) => l.label));
+    assert.ok(s.costsTotal.value > before.costsTotal.value);
+  });
+});
+
 describe('purity', () => {
   test('same input, same output', () => {
     for (const f of FIXTURES) assert.deepEqual(buildSummary(f.input), buildSummary(f.input));
