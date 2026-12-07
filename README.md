@@ -19,7 +19,7 @@ This repository is the **summary engine**: pure TypeScript, no network calls ins
 |---|---|---|
 | Summary engine + fixture tests | this repo (`src/`, `test/`) | ✅ built |
 | Offline demo (sample wallets, no key) | this repo, `npm run demo` | ✅ built |
-| Live demo: paste any Solana address | this repo, web page + small server route | in progress (target 9 Dec) |
+| Live demo: paste any Solana address | this repo: `public/` (the page), `api/` + `live/` (the server route) | ✅ built, runs locally with `npm run serve`; hosted link added here once it is up |
 | In KlipbitNeo: the Monday card, the summary sheet, the Monday 09:00 alert | the KlipbitNeo app | next app build |
 
 ## Built for the hackathon (from 1 December 2026)
@@ -41,7 +41,14 @@ npm run demo -- month   # only the monthly sample
 npm run typecheck
 ```
 
-For the live demo (once it lands), copy `.env.example` to `.env` and put in your own free CoinGecko Demo API key ([get one here](https://www.coingecko.com/en/api/pricing)) and any Solana RPC URL. The engine itself reads nothing from the environment.
+### The live demo on your machine
+
+```bash
+cp .env.example .env   # put in your free CoinGecko Demo key and a Solana RPC URL
+npm run serve          # → http://localhost:3000
+```
+
+Paste any Solana address, pick Semana/Mês (week/month), PT/EN and BRL/USD/EUR. Both values in `.env` are optional, but without them you are on the public, rate-limited endpoints: a wallet with several assets will often get "Preços indisponíveis agora" (CoinGecko without a key allows only a few calls a minute) or "A rede Solana não respondeu" (the public RPC limits `getTransaction`). A free CoinGecko Demo key ([get one here](https://www.coingecko.com/en/api/pricing)) and any free RPC plan fix both. The engine itself reads nothing from the environment; only the server route does.
 
 ## Screenshots
 
@@ -58,6 +65,7 @@ CoinGecko is the price layer of the feature. It is what separates *price change*
 - **If a price is missing** (CoinGecko unreachable, say), the engine returns `prices_unavailable` with no numbers at all ("Preços indisponíveis agora."), never a guess.
 - **Assets CoinGecko does not list** are shown at their value today with no %, and are kept out of the sum and out of the sentences.
 - **In the app** the history comes through KlipbitNeo's existing shared server cache, so this feature adds no per-user calls to CoinGecko. **In the live demo** the key stays in a server route and never reaches the browser.
+- **The live demo's calls** (`live/prices.ts`): `GET /coins/{id}/market_chart?vs_currency={brl|usd|eur}&days=90` (hourly points; one series per coin and currency covers any week or month the demo shows, and is kept 10 minutes so visitors share it), and `GET /coins/solana/contract/{mint}` for a token known only by its mint (its CoinGecko id and name; kept 24 hours; at most 6 per summary). Key order: a Pro/Analyst key (`COINGECKO_PRO_API_KEY`, pro-api.coingecko.com) → a Demo key (`COINGECKO_DEMO_API_KEY`) → keyless. A "too many requests" answer is retried twice, then the summary says prices are unavailable.
 
 ## How Solana is used
 
@@ -67,7 +75,12 @@ The summary is built from the wallet's own Solana activity:
 - **Transfers in and out**: deposits arriving, sends leaving, each on its day.
 - **Conversions between the user's own assets** are not money in or out. Only their cost counts.
 - **Costs read on-chain, inside each transaction**: the Solana network fee the wallet paid (the transaction's fee in lamports), our 0.9 % conversion cost (a separate credit in the same transaction), and the 0.30 USDC fee leg of a send made without SOL (a transfer to the relay's fee wallet in the same transaction).
-- **The live demo works for any Solana wallet address**: it reads that wallet's public history from an RPC node, maps each transaction to the engine's activity rows, and fetches the CoinGecko history for what it held.
+- **The live demo works for any Solana wallet address** (`live/chain.ts`, plain JSON-RPC, no Solana library):
+  - `getBalance` + `getTokenAccountsByOwner` (both token programs, `jsonParsed`): what the wallet holds now, and the slot it was read at.
+  - `getSignaturesForAddress` on the wallet **and on each of its token accounts**, paging back to two days before the period: an incoming token transfer to an existing account does not name the wallet itself, so reading the wallet alone would miss it.
+  - `getTransaction` (`jsonParsed`, versioned transactions) for each one: the wallet's balance change per asset from the transaction's own before/after balances, the fee it paid, the rent of token accounts it opened, and any credit to KlipbitNeo's conversion-fee account or gasless-send fee wallet in the same transaction (`live/classify.ts` turns that into the engine's rows).
+  - Holdings at the start and the end of the period = holdings now minus every change after that point. **Fail closed:** a page or a transaction that does not come back, a balance that comes out negative (a transaction on a since-closed account, say), or more than 600 transactions → a plain message and no numbers, never a guess.
+  - Tokens CoinGecko does not list and that the period never moved, and unpriced tokens that only arrived (airdrop spam), are left out: they are outside the sum either way.
 
 ## How the math works
 
@@ -117,6 +130,8 @@ Every sentence lives in `src/templates.ts` (Portuguese and English). The fixture
 
 The summary is worked out on the phone from the wallet's own balances and activity, plus public price history. No portfolio is sent anywhere to build it, there is no AI and no per-user cost, and it adds nothing to what our servers keep. The engine has no network, clock, storage or environment access at all; a test checks its source for them.
 
+The live demo reads only public data. The page sends the address in a POST body, so it never sits in a URL (URLs end up in access logs); the server keeps nothing, and its one log line per summary carries counts only (period, number of transactions, time taken), never the address or an amount. The page makes no call other than to its own route: no tracking, no third-party script.
+
 ## The fixture wallets
 
 `fixtures/wallets.ts` holds the sample wallets: each one's expected numbers are worked out by hand in its comments.
@@ -148,6 +163,10 @@ src/types.ts       input and output types
 fixtures/          the sample wallets
 test/              node:test suites
 scripts/demo.ts    the offline demo
+scripts/serve.ts   the live demo on localhost (Node only)
+live/              the live demo's server side: Solana reads, classification, CoinGecko, the route
+api/summary.ts     the same route as a Vercel function
+public/            the live demo page (plain HTML, CSS and JavaScript)
 ```
 
 ## Data attribution

@@ -15,7 +15,8 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "demo": "node scripts/demo.ts",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "serve": "node scripts/serve.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

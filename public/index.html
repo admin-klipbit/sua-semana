@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sua semana · KlipbitNeo</title>
+  <meta name="description" content="Cole qualquer endereço Solana e veja a semana ou o mês dessa carteira: quanto o dinheiro mudou, por quê e quanto custou. Preços CoinGecko.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="name" data-t="title">Sua semana</span>
+      <span class="by" data-t="by">por KlipbitNeo</span>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <label class="cur">
+        <span class="sr" data-t="currency">Moeda</span>
+        <select id="currency">
+          <option value="BRL">R$ BRL</option>
+          <option value="USD">US$ USD</option>
+          <option value="EUR">€ EUR</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1 data-t="h1">Quanto o seu dinheiro mudou, por quê, e quanto custou.</h1>
+      <p data-t="lead">Cole qualquer endereço Solana e veja a última semana ou o último mês dessa carteira, explicados em duas frases. O dinheiro que entrou ou saiu nunca conta como ganho ou perda, todo custo aparece, e a conta fecha no centavo.</p>
+    </section>
+
+    <form id="form" class="ask" autocomplete="off">
+      <label for="address" class="sr" data-t="addressLabel">Endereço Solana</label>
+      <input id="address" name="address" inputmode="text" spellcheck="false" autocapitalize="off" data-tp="placeholder" placeholder="Endereço Solana (ex.: 7xKX…)" required>
+      <button id="go" type="submit" data-t="go">Ver resumo</button>
+    </form>
+    <p class="sample"><button type="button" id="sample" class="link" data-t="sample">Usar uma carteira de teste</button></p>
+
+    <div class="seg period" role="tablist" aria-label="Período">
+      <button type="button" role="tab" data-period="week" aria-selected="true" data-t="week">Semana</button>
+      <button type="button" role="tab" data-period="month" aria-selected="false" data-t="month">Mês</button>
+    </div>
+
+    <section id="out" aria-live="polite"></section>
+
+    <section class="how">
+      <h2 data-t="howTitle">Como funciona</h2>
+      <ol>
+        <li data-t="how1">O endereço é lido na rede Solana: saldos de hoje e cada transação do período, da própria carteira e de cada conta de token dela.</li>
+        <li data-t="how2">A CoinGecko dá o preço de fechamento de cada dia, na sua moeda. Cada ativo é avaliado dia a dia, e o dinheiro que entrou ou saiu vale o preço do dia em que chegou.</li>
+        <li data-t="how3">Os custos vêm de dentro de cada transação: a taxa da rede, e no KlipbitNeo também os 0,9 % da conversão e a taxa do envio sem SOL.</li>
+        <li data-t="how4">A conta tem que fechar: início + entradas e saídas + variação de preço − custos = fim, com margem de um centavo. Se não fechar, nenhum resumo aparece. Nunca um errado.</li>
+      </ol>
+      <p class="privacy" data-t="privacy">O endereço só serve para ler o histórico público da carteira. Nada é guardado, e ele não aparece nos registros do servidor. No app KlipbitNeo, o resumo é calculado no próprio celular e chega toda segunda às 9h.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><span data-t="cgCredit">Dados de preço por</span> <a href="https://www.coingecko.com/en/api" rel="noopener" target="_blank">CoinGecko</a> · <a href="https://github.com/admin-klipbit/sua-semana" rel="noopener" target="_blank" data-t="code">Código</a> · <a href="https://klipbit.com/neo" rel="noopener" target="_blank">KlipbitNeo</a></p>
+    <p class="fine" data-t="fine">Mostra o que aconteceu, nunca o que fazer. Não é recomendação de investimento.</p>
+  </footer>
+</body>
+</html>
