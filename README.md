@@ -11,7 +11,7 @@ Sua semana is a weekly and monthly summary of a self-custodial Solana wallet. It
 2. **Every cost of the period is listed, ours included**: the Pix total cost, the 0.9 % conversion cost, the 0.30 USDC fee for a send without SOL, and the network fees.
 3. **The numbers add up to the cent:** `start + money in/out + price change − costs = end`. If they do not add up within R$ 0,01 (a missing transaction, say), no summary is shown at all, never a wrong one.
 
-The idea comes from the founder's own experience with Bankin', a personal finance app that sends a weekly status every Monday morning: that visibility was worth having. KlipbitNeo users should have the same for their own wallet.
+We want to give our users transparency: every Monday, a plain account of their own wallet.
 
 This repository is the **summary engine**: pure TypeScript, no network calls inside, no AI. The app fills fixed sentences (Portuguese and English), so it never shows a wrong number or wording that sounds like advice.
 
