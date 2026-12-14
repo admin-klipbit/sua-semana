@@ -22,7 +22,7 @@ This repository is the **summary engine**: pure TypeScript, no network calls ins
 | Live demo: paste any Solana address | this repo: `public/` (the page), `api/` + `live/` (the server route) | ✅ live at https://sua-semana-pi.vercel.app (also runs locally with `npm run serve`) |
 | In KlipbitNeo: the Monday card, the summary sheet, the Monday 09:00 alert | the KlipbitNeo app | ✅ built 2–4 Dec, shown in the video on the iOS Simulator; reaches users with the next store release |
 
-**For the judges:** live demo → https://sua-semana-pi.vercel.app (tap "Usar uma carteira de teste") · video (under 3 min) → _link added after upload_ · run it yourself → [Quick start](#quick-start-under-5-minutes) · track: Consumer Apps.
+**For the judges:** live demo → https://sua-semana-pi.vercel.app (tap "Use a test wallet"; "Usar uma carteira de teste" in Portuguese) · video (under 3 min) → _link added after upload_ · run it yourself → [Quick start](#quick-start-under-5-minutes) · track: Consumer Apps.
 
 ## Built for the hackathon (from 1 December 2026)
 
@@ -63,14 +63,13 @@ Measured on 14 Dec 2026 with no key at all: the test wallet's November (16 trans
 
 ## Screenshots
 
-Screenshots of the live demo and of the app on the iOS Simulator are added here with the hosted demo.
+Live demo (test wallet, November, BRL) and KlipbitNeo on the iOS Simulator (the same test wallet, week of Dec 7–13).
 
-<!-- Screenshots to add before submission: 2 to 4 PNGs in docs/screenshots/, each one OCR privacy-scanned, no full wallet address, no personal data.
-  1. live-demo-month.png  the live demo, test wallet, Mês, BRL, PT: the card and the top of the sheet (headline, two sentences, Semana a semana)
-  2. live-demo-costs.png  the same run, scrolled: Custos (the 0,9 % lines + Rede Solana) and "Como a conta fecha"
-  3. app-home-card.png    KlipbitNeo on the iOS Simulator: the summary card on Home
-  4. app-sheet.png        the summary sheet in the app: Semana/Mês tabs, the box and the cost lines
-  Then replace the line above with: ![alt](docs/screenshots/<file>.png) for each. -->
+| Live demo: the month | Live demo: costs and money in/out | App: the Monday card | App: the summary sheet |
+|---|---|---|---|
+| ![Live demo, November: balance fell R$3.79, SOL fell 21.0%, week by week](docs/screenshots/live-demo-month.png) | ![Live demo: money in and out, the 0.9% conversion lines, Solana network, total](docs/screenshots/live-demo-costs.png) | ![KlipbitNeo Home with the card: your balance rose R$2.45, driven by Bitcoin](docs/screenshots/app-home-card.png) | ![KlipbitNeo summary sheet: +R$2.45, what moved your money, by asset](docs/screenshots/app-sheet.png) |
+
+The demo reads the Solana side only; the app also counts the Bitcoin vault, so the two show different weeks for the same wallet.
 
 
 ## How CoinGecko API is used
