@@ -20,11 +20,20 @@ This repository is the **summary engine**: pure TypeScript, no network calls ins
 | Summary engine + fixture tests | this repo (`src/`, `test/`) | ✅ built |
 | Offline demo (sample wallets, no key) | this repo, `npm run demo` | ✅ built |
 | Live demo: paste any Solana address | this repo: `public/` (the page), `api/` + `live/` (the server route) | ✅ built, runs locally with `npm run serve`; hosted link added here once it is up |
-| In KlipbitNeo: the Monday card, the summary sheet, the Monday 09:00 alert | the KlipbitNeo app | next app build |
+| In KlipbitNeo: the Monday card, the summary sheet, the Monday 09:00 alert | the KlipbitNeo app | ✅ built 2–4 Dec, shown in the video on the iOS Simulator; reaches users with the next store release |
+
+**For the judges:** live demo → _link added at deploy_ · video (under 3 min) → _link added after upload_ · run it yourself → [Quick start](#quick-start-under-5-minutes) · track: Consumer Apps.
 
 ## Built for the hackathon (from 1 December 2026)
 
-KlipbitNeo is an existing product: a self-custodial wallet on Solana, published on the App Store and Google Play and launched in Brazil. Sua semana is a new, separate feature. **Everything in this repository was written from 1 December 2026** for the Superteam Brasil × CoinGecko "Long Tail" hackathon (Consumer Apps track); none of it is copied from the app's code. The app will include this engine as it is, the way it already shares other pure modules between its surfaces.
+KlipbitNeo is an existing product: a self-custodial wallet on Solana, published on the App Store and Google Play and launched in Brazil. Sua semana is a new, separate feature. **Everything in this repository was written from 1 December 2026** for the Superteam Brasil × CoinGecko "Long Tail" hackathon (Consumer Apps track); none of it is copied from the app's code. The app includes this engine as it is, the way it already shares other pure modules between its surfaces.
+
+What was built, and when (for the pieces in this repository, the commit dates show the same):
+
+- **2 Dec** · the summary engine: the money math, the fixed sentences in Portuguese and English, the 12 fixture wallets and their tests (`e75c27b`), and the fee-only fix: a failed transaction shows only its cost (`28b1330`).
+- **2–4 Dec** · the feature inside the KlipbitNeo app (its own private repository): the card on Home, the summary sheet with Semana/Mês tabs, the "Como a conta fecha" box and the cost lines, the share image (percentages only), the Monday 09:00 and 1st-of-the-month alert with its switch, and a "Resumos" entry that reopens last week and last month.
+- **7 Dec** · the live demo: any Solana address, read from the chain by a small server route, priced by CoinGecko, run through the same engine (`live/`, `api/`, `public/`).
+- **14 Dec** · this README, checked against a real run of the demo.
 
 ## Quick start (under 5 minutes)
 
@@ -44,28 +53,38 @@ npm run typecheck
 ### The live demo on your machine
 
 ```bash
-cp .env.example .env   # put in your free CoinGecko Demo key and a Solana RPC URL
-npm run serve          # → http://localhost:3000
+cp .env.example .env   # optional: your free CoinGecko Demo key and your own Solana RPC URL
+npm run serve          # → http://localhost:3000 (PORT=… to change it)
 ```
 
-Paste any Solana address, pick Semana/Mês (week/month), PT/EN and BRL/USD/EUR. Both values in `.env` are optional, but without them you are on the public, rate-limited endpoints: a wallet with several assets will often get "Preços indisponíveis agora" (CoinGecko without a key allows only a few calls a minute) or "A rede Solana não respondeu" (the public RPC limits `getTransaction`). A free CoinGecko Demo key ([get one here](https://www.coingecko.com/en/api/pricing)) and any free RPC plan fix both. The engine itself reads nothing from the environment; only the server route does.
+Paste any Solana address, or tap "Usar uma carteira de teste" (a KlipbitNeo test wallet), then pick Semana/Mês (week/month), PT/EN and BRL/USD/EUR. Every value in `.env` is optional and an empty value counts as not set. Without them you are on the public, rate-limited endpoints: the public Solana RPC is read one request at a time, and CoinGecko without a key allows only a few calls a minute. A free CoinGecko Demo key ([get one here](https://www.coingecko.com/en/api/pricing)) and any free RPC plan fix both. The engine itself reads nothing from the environment; only the server route does.
+
+Measured on 14 Dec 2026 with no key at all: the test wallet's November (16 transactions, 28 RPC calls) closed to the cent in 23 s; its week first came back "Preços indisponíveis agora", with no numbers, because CoinGecko refused the sixth keyless call in a few seconds; five minutes later, with the prices in the server's cache, the same week closed to the cent in 4 s. A bad address is refused at once, before any read.
 
 ## Screenshots
 
-The screens are designed (Monday card, summary sheet with Week/Month tabs, the down-week tone, the alert, the share image). Screenshots of the live demo and of the app screens on the iOS Simulator are added here with the live demo.
+Screenshots of the live demo and of the app on the iOS Simulator are added here with the hosted demo.
+
+<!-- Screenshots to add before submission: 2 to 4 PNGs in docs/screenshots/, each one OCR privacy-scanned, no full wallet address, no personal data.
+  1. live-demo-month.png  the live demo, test wallet, Mês, BRL, PT: the card and the top of the sheet (headline, two sentences, Semana a semana)
+  2. live-demo-costs.png  the same run, scrolled: Custos (the 0,9 % lines + Rede Solana) and "Como a conta fecha"
+  3. app-home-card.png    KlipbitNeo on the iOS Simulator: the summary card on Home
+  4. app-sheet.png        the summary sheet in the app: Semana/Mês tabs, the box and the cost lines
+  Then replace the line above with: ![alt](docs/screenshots/<file>.png) for each. -->
+
 
 ## How CoinGecko API is used
 
 CoinGecko is the price layer of the feature. It is what separates *price change* from *money moved in or out*.
 
-- **Endpoint:** `GET /api/v3/coins/{id}/market_chart/range?vs_currency={brl|usd|eur}&from={unix}&to={unix}`, in the user's own display currency, for the day before the period through its last day (`rangeFor()` gives the bounds). For ranges under 90 days CoinGecko returns hourly points. For a Solana token known by its mint address, the same history comes from `GET /api/v3/coins/solana/contract/{mint}/market_chart/range`.
+- **Endpoint:** `GET /api/v3/coins/{id}/market_chart?vs_currency={brl|usd|eur}&days=90`, in the user's own display currency. Over 90 days CoinGecko returns hourly points, so one series per coin and currency covers any week or month. The app and the live demo both use this call. For a Solana token known only by its mint address, `GET /api/v3/coins/solana/contract/{mint}` first gives its CoinGecko id. (`rangeFor()` in `src/coingecko.ts` gives the bounds for `/market_chart/range`, for a caller that prefers an exact range; neither surface uses it today.)
 - **`dailyCloses(chart, timeZone)`** (`src/coingecko.ts`) turns the answer into the close of each *phone-local* day (the last point before local midnight), skipping bad points and never patching gaps.
 - **The engine values every holding day by day** with those closes: the quantity held at the start of each day × that day's price move. Money that came in or left is valued at the price of its day, so a deposit is never counted as a gain.
 - **The same data explains the move in plain words:** "O Bitcoin subiu 5,0 %", "O dólar subiu 0,4 % frente ao real: seus dólares digitais valem R$ 1,92 a mais". For a Brazilian user the USD/BRL move matters as much as Bitcoin's, and `usd-coin` in BRL is that move.
 - **If a price is missing** (CoinGecko unreachable, say), the engine returns `prices_unavailable` with no numbers at all ("Preços indisponíveis agora."), never a guess.
 - **Assets CoinGecko does not list** are shown at their value today with no %, and are kept out of the sum and out of the sentences.
 - **In the app** the history comes through KlipbitNeo's existing shared server cache, so this feature adds no per-user calls to CoinGecko. **In the live demo** the key stays in a server route and never reaches the browser.
-- **The live demo's calls** (`live/prices.ts`): `GET /coins/{id}/market_chart?vs_currency={brl|usd|eur}&days=90` (hourly points; one series per coin and currency covers any week or month the demo shows, and is kept 10 minutes so visitors share it), and `GET /coins/solana/contract/{mint}` for a token known only by its mint (its CoinGecko id and name; kept 24 hours; at most 6 per summary). Key order: a Pro/Analyst key (`COINGECKO_PRO_API_KEY`, pro-api.coingecko.com) → a Demo key (`COINGECKO_DEMO_API_KEY`) → keyless. A "too many requests" answer is retried twice, then the summary says prices are unavailable.
+- **The live demo's calls** (`live/prices.ts`): one `market_chart` series per coin and currency, kept 10 minutes so visitors share it, and one `contract/{mint}` lookup per token known only by its mint (its CoinGecko id and name; kept 24 hours; at most 6 per summary). A wallet with SOL, dollars and two tokenised stocks costs 4 series and 2 lookups the first time, and nothing for the next 10 minutes. Key order: a Pro/Analyst key (`COINGECKO_PRO_API_KEY`, pro-api.coingecko.com) → a Demo key (`COINGECKO_DEMO_API_KEY`) → keyless. A "too many requests" answer is retried twice, then the summary says prices are unavailable.
 
 ## How Solana is used
 
@@ -113,7 +132,7 @@ Output: `{ status, start, end, inOut[], perAsset[], costs[], weeks[] (month), bo
 - **The check:** `start + in/out + price change − costs − end` must be within R$ 0,01. If it is not, `status` is `'mismatch'`, `showCard` is false, and `check.offAssets` names the asset whose end balance the activity does not explain.
 - **Rounding:** the check runs on exact values. For display, money in/out and costs are rounded to the cent on their own, and the per-asset price lines are rounded so the box adds up to the cent (the leftover cent goes to the line whose rounding was furthest off).
 - **The %** is the price change over the money that was exposed to it (Modified Dietz: a deposit on day k of n counts for the n − k days after it).
-- **Tone:** under ±0,1 % is a steady week ("Sua semana foi estável"): the card shows, no alert is sent. An empty wallet gets no card.
+- **Tone:** under ±0,1 % is a steady week ("Sua semana foi estável"): the card still shows. In the app the alert still goes every Monday and every 1st, by design: a weekly routine is the point, and with dollars against the real something always moves. The app schedules its alerts by the calendar; the engine's `notify` field (false for a steady week) does not decide it. An empty wallet gets no card.
 
 ## Wording rules (enforced by the tests)
 
@@ -171,7 +190,7 @@ public/            the live demo page (plain HTML, CSS and JavaScript)
 
 ## Data attribution
 
-Price data by [CoinGecko](https://www.coingecko.com/en/api). Wherever a CoinGecko number shows, the screen says so ("Preços: CoinGecko, podem atrasar.").
+Price data by [CoinGecko](https://www.coingecko.com/en/api). Wherever a CoinGecko number shows, the screen says so: the summary's own footer ("Preços: CoinGecko, podem atrasar." in the live demo; "… Calculado no seu celular." in the app) and the live demo page's footer ("Dados de preço por CoinGecko", linked).
 
 ## Rights
 
