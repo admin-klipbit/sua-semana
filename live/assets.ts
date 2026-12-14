@@ -21,6 +21,9 @@ const KNOWN: Record<string, AssetInfo> = {
   J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: { kind: 'token', symbol: 'JitoSOL', name: 'JitoSOL', coingeckoId: 'jito-staked-sol' },
   jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v: { kind: 'token', symbol: 'JupSOL', name: 'JupSOL', coingeckoId: 'jupiter-staked-sol' },
   mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So: { kind: 'token', symbol: 'mSOL', name: 'mSOL', coingeckoId: 'msol' },
+  // Tokenized US stocks the sample wallet holds (xStocks): pinned so a cold read skips two contract lookups.
+  XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp: { kind: 'token', symbol: 'AAPLx', name: 'Apple xStock', coingeckoId: 'apple-xstock' },
+  Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh: { kind: 'token', symbol: 'NVDAx', name: 'NVIDIA xStock', coingeckoId: 'nvidia-xstock' },
   // Common Solana tokens.
   JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN: { kind: 'token', symbol: 'JUP', name: 'Jupiter', coingeckoId: 'jupiter-exchange-solana' },
   DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263: { kind: 'token', symbol: 'BONK', name: 'Bonk', coingeckoId: 'bonk' },

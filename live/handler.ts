@@ -145,7 +145,9 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     }),
   );
 
-  if (result.ok || result.error === 'history_incomplete' || result.error === 'too_much_activity') {
+  // Never keep a 'prices unavailable' answer: one refused CoinGecko call would otherwise show it to every visitor for 5 minutes.
+  const pricesMissing = result.ok && result.summary.status === 'prices_unavailable';
+  if (!pricesMissing && (result.ok || result.error === 'history_incomplete' || result.error === 'too_much_activity')) {
     cache.set(key, { at: now, body: result });
     if (cache.size > 500) cache.clear();
   }
