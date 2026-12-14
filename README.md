@@ -19,10 +19,10 @@ This repository is the **summary engine**: pure TypeScript, no network calls ins
 |---|---|---|
 | Summary engine + fixture tests | this repo (`src/`, `test/`) | ✅ built |
 | Offline demo (sample wallets, no key) | this repo, `npm run demo` | ✅ built |
-| Live demo: paste any Solana address | this repo: `public/` (the page), `api/` + `live/` (the server route) | ✅ built, runs locally with `npm run serve`; hosted link added here once it is up |
+| Live demo: paste any Solana address | this repo: `public/` (the page), `api/` + `live/` (the server route) | ✅ live at https://sua-semana-pi.vercel.app (also runs locally with `npm run serve`) |
 | In KlipbitNeo: the Monday card, the summary sheet, the Monday 09:00 alert | the KlipbitNeo app | ✅ built 2–4 Dec, shown in the video on the iOS Simulator; reaches users with the next store release |
 
-**For the judges:** live demo → _link added at deploy_ · video (under 3 min) → _link added after upload_ · run it yourself → [Quick start](#quick-start-under-5-minutes) · track: Consumer Apps.
+**For the judges:** live demo → https://sua-semana-pi.vercel.app (tap "Usar uma carteira de teste") · video (under 3 min) → _link added after upload_ · run it yourself → [Quick start](#quick-start-under-5-minutes) · track: Consumer Apps.
 
 ## Built for the hackathon (from 1 December 2026)
 
